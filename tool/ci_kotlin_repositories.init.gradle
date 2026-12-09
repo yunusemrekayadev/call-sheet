@@ -1,0 +1,16 @@
+// Flutter's included Gradle build also resolves Kotlin through plugin management.
+gradle.beforeSettings { settings ->
+    settings.pluginManagement.repositories.maven {
+        name = 'KotlinCentralMirror'
+        url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+        content { includeGroupByRegex('org[.]jetbrains[.]kotlin([.].*)?') }
+    }
+}
+
+gradle.settingsEvaluated { settings ->
+    def repositories = settings.pluginManagement.repositories
+    if (repositories.size() == 1 && repositories.findByName('KotlinCentralMirror') != null) {
+        // Retain the implicit Plugin Portal when a build declares no repositories.
+        repositories.gradlePluginPortal()
+    }
+}

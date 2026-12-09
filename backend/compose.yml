@@ -1,0 +1,12 @@
+services:
+  couchdb:
+    build: .
+    ports:
+      - 127.0.0.1:15984:5984
+    environment:
+      COUCHDB_USER: ${COUCH_ADMIN_USER:?Set COUCH_ADMIN_USER}
+      COUCHDB_PASSWORD: ${COUCH_ADMIN_PASSWORD:?Set COUCH_ADMIN_PASSWORD}
+    volumes:
+      - couch_data:/opt/couchdb/data
+volumes:
+  couch_data:

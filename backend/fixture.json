@@ -1,0 +1,14 @@
+{
+  "title": "The Quiet Hours",
+  "date": "2027-03-16",
+  "venue": "Studio B",
+  "address": "18 Harbor Lane",
+  "callTime": "07:00",
+  "notes": "Use the north entrance. Check in with production before going to set.",
+  "blocks": [
+    {"time": "07:00", "task": "Crew check-in"},
+    {"time": "07:30", "task": "Camera and lighting prep"},
+    {"time": "08:15", "task": "First shot"},
+    {"time": "12:30", "task": "Meal break"}
+  ]
+}
