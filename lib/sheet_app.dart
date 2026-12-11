@@ -4,6 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/preferences.dart';
+import 'core/theme.dart';
 import 'features/sheet/domain/sheet_repository.dart';
 import 'features/sheet/presentation/editor_page.dart';
 import 'features/sheet/presentation/settings_page.dart';
@@ -61,35 +62,9 @@ class _CallSheetAppState extends State<CallSheetApp> {
         supportedLocales: AppLocalizations.supportedLocales,
         locale: Locale(settings.language),
         themeMode: settings.theme,
-        theme: _theme(Brightness.light),
-        darkTheme: _theme(Brightness.dark),
+        theme: buildSheetTheme(Brightness.light),
+        darkTheme: buildSheetTheme(Brightness.dark),
       ),
-    ),
-  );
-}
-
-ThemeData _theme(Brightness brightness) {
-  final palette = ColorScheme.fromSeed(
-    seedColor: const Color(0xff765224),
-    brightness: brightness,
-    surface: brightness == Brightness.dark
-        ? const Color(0xff1a1d24)
-        : const Color(0xfff8f5ee),
-  );
-  return ThemeData(
-    colorScheme: palette,
-    appBarTheme: AppBarTheme(
-      centerTitle: false,
-      scrolledUnderElevation: 0,
-      titleTextStyle: TextStyle(
-        color: palette.onSurface,
-        fontSize: 22,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.6,
-      ),
-    ),
-    inputDecorationTheme: const InputDecorationTheme(
-      border: OutlineInputBorder(),
     ),
   );
 }

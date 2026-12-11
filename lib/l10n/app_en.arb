@@ -62,5 +62,19 @@
         "type": "String"
       }
     }
+  },
+  "scheduleCount": "{count, plural, =1{1 activity} other{{count} activities}}",
+  "preferences": "Preferences",
+  "access": "Access",
+  "demoTools": "Demo controls",
+  "draftHint": "Edits stay on this device until you publish them.",
+  "details": "Details",
+  "editorHint": "Paste the access key from your production office.",
+  "@scheduleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

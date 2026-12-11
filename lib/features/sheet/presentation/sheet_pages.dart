@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/sheet.dart';
 import 'sheet_cubit.dart';
@@ -36,7 +37,14 @@ class SheetShell extends StatelessWidget {
       ),
       child: Scaffold(
         appBar: AppBar(
-          title: Text(text.app),
+          titleSpacing: 16,
+          title: Row(
+            children: [
+              const SlateMark(),
+              const SizedBox(width: 10),
+              Flexible(child: Text(text.app, overflow: TextOverflow.ellipsis)),
+            ],
+          ),
           actions: [
             IconButton(
               tooltip: text.refresh,
@@ -77,10 +85,12 @@ class SheetShell extends StatelessWidget {
                 destinations: [
                   NavigationDestination(
                     icon: const Icon(Icons.view_timeline_outlined),
+                    selectedIcon: const Icon(Icons.view_timeline),
                     label: text.published,
                   ),
                   NavigationDestination(
-                    icon: const Icon(Icons.edit_note),
+                    icon: const Icon(Icons.edit_note_outlined),
+                    selectedIcon: const Icon(Icons.edit_note),
                     label: text.draft,
                   ),
                 ],
@@ -127,42 +137,56 @@ class PublishedPage extends StatelessWidget {
     final sheet = state.snapshot.sheet;
     if (sheet == null) {
       return ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
         children: [
-          Text(text.empty),
+          const Center(child: SlateMark(size: 76)),
+          const SizedBox(height: 20),
+          Text(
+            text.empty,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: 12),
-          if (state.issue case final issue?) Text(issueMessage(text, issue)),
-          if (!cubit.isDemo)
-            FilledButton(
+          if (state.issue case final issue?) _Status(issueMessage(text, issue)),
+          if (!cubit.isDemo) ...[
+            const SizedBox(height: 8),
+            FilledButton.icon(
               onPressed: () => context.push('/settings'),
-              child: Text(text.connect),
+              icon: const Icon(Icons.key_rounded),
+              label: Text(text.connect),
             ),
+          ],
         ],
       );
     }
     final stamp = DateTime.tryParse(sheet.publishedAt)?.toUtc();
     final date = DateTime.parse(sheet.plan.date);
     final locale = Localizations.localeOf(context).languageCode;
-    final colors = Theme.of(context).colorScheme;
+    final palette = context.slate;
+    final tone = state.fresh ? palette.live : palette.cached;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 28),
+      padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
       children: [
         Semantics(
           liveRegion: true,
           child: Wrap(
-            spacing: 10,
-            runSpacing: 4,
+            spacing: 8,
+            runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Icon(
-                state.fresh
-                    ? Icons.check_circle_outline
-                    : Icons.cloud_off_outlined,
-                color: colors.primary,
-                size: 21,
+              _Badge(
+                icon: state.fresh
+                    ? Icons.check_circle_rounded
+                    : Icons.cloud_off_rounded,
+                label: state.fresh ? text.live : text.cached,
+                color: tone,
               ),
-              Text(state.fresh ? text.live : text.cached),
-              if (cubit.isDemo) Text('· ${text.demo}'),
+              if (cubit.isDemo)
+                _Badge(
+                  icon: Icons.movie_filter_outlined,
+                  label: text.demo,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
             ],
           ),
         ),
@@ -175,10 +199,26 @@ class PublishedPage extends StatelessWidget {
         _PlanDetails(sheet.plan),
         if (stamp != null)
           Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Text(
-              text.publishedAt(DateFormat.yMMMd(locale).add_Hm().format(stamp)),
-              style: Theme.of(context).textTheme.bodySmall,
+            padding: const EdgeInsets.only(top: 16),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.schedule_send_outlined,
+                  size: 16,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    text.publishedAt(
+                      DateFormat.yMMMd(locale).add_Hm().format(stamp),
+                    ),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         if (state.issue case final issue?)
@@ -207,63 +247,164 @@ class _CallCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
     final theme = Theme.of(context).textTheme;
-    const ink = Color(0xfff8efd8);
-    return DecoratedBox(
+    final palette = context.slate;
+    return Container(
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: const Color(0xff1d293a),
-        borderRadius: BorderRadius.circular(22),
+        gradient: palette.slate,
+        borderRadius: BorderRadius.circular(26),
+        boxShadow: [
+          BoxShadow(
+            color: palette.slateStart.withValues(alpha: 0.25),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(22),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              date,
-              style: theme.labelLarge?.copyWith(color: const Color(0xffddcaa4)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _ClapperStripe(color: palette.ink),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(22, 18, 22, 22),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  date.toUpperCase(),
+                  style: theme.labelMedium?.copyWith(
+                    color: palette.inkMuted,
+                    letterSpacing: 1.1,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  plan.title,
+                  style: theme.headlineMedium?.copyWith(color: palette.ink),
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            text.crewCall,
+                            style: theme.titleSmall?.copyWith(
+                              color: palette.tungsten,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          Text(
+                            plan.callTime,
+                            style: theme.displayMedium?.copyWith(
+                              color: palette.ink,
+                              height: 1.05,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      Icons.campaign_outlined,
+                      color: palette.tungsten,
+                      size: 40,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  text.times,
+                  style: theme.labelMedium?.copyWith(color: palette.inkMuted),
+                ),
+                const SizedBox(height: 18),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: palette.ink.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.place_outlined,
+                          color: palette.tungsten,
+                          size: 22,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                text.location,
+                                style: theme.labelMedium?.copyWith(
+                                  color: palette.inkMuted,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${plan.venue} · ${plan.address}',
+                                style: theme.bodyLarge?.copyWith(
+                                  color: palette.ink,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 6),
-            Text(
-              plan.title,
-              style: theme.headlineMedium?.copyWith(
-                color: ink,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.7,
-              ),
-            ),
-            const SizedBox(height: 18),
-            Text(text.crewCall, style: theme.titleSmall?.copyWith(color: ink)),
-            Text(
-              plan.callTime,
-              style: theme.displayMedium?.copyWith(
-                color: ink,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              text.times,
-              style: theme.labelMedium?.copyWith(
-                color: const Color(0xffddcaa4),
-              ),
-            ),
-            const Divider(height: 28, color: Color(0xff687287)),
-            Text(
-              text.location,
-              style: theme.labelMedium?.copyWith(
-                color: const Color(0xffddcaa4),
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              '${plan.venue} · ${plan.address}',
-              style: theme.bodyLarge?.copyWith(color: ink),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
+}
+
+/// Diagonal black-and-white band that echoes a film clapperboard.
+class _ClapperStripe extends StatelessWidget {
+  const _ClapperStripe({required this.color});
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: SizedBox(
+      height: 14,
+      child: CustomPaint(painter: _StripePainter(color)),
+    ),
+  );
+}
+
+class _StripePainter extends CustomPainter {
+  const _StripePainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color.withValues(alpha: 0.9);
+    const step = 28.0;
+    for (var x = -size.height; x < size.width + step; x += step) {
+      final path = Path()
+        ..moveTo(x, size.height)
+        ..lineTo(x + size.height, 0)
+        ..lineTo(x + size.height + step / 2, 0)
+        ..lineTo(x + step / 2, size.height)
+        ..close();
+      canvas.drawPath(path, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_StripePainter oldDelegate) => oldDelegate.color != color;
 }
 
 class _PlanDetails extends StatelessWidget {
@@ -274,48 +415,161 @@ class _PlanDetails extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    final palette = context.slate;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          text.schedule,
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w800,
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: Text(text.schedule, style: theme.textTheme.titleLarge),
+            ),
+            Text(
+              text.scheduleCount(plan.blocks.length),
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 8),
-        Card.outlined(
-          margin: EdgeInsets.zero,
-          child: Column(
-            children: [
-              for (final (index, block) in plan.blocks.indexed) ...[
-                if (index > 0)
-                  const Divider(height: 1, indent: 14, endIndent: 14),
-                ListTile(
-                  leading: Text(
-                    block.time,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: theme.colorScheme.primary,
-                    ),
+        const SizedBox(height: 10),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Column(
+              children: [
+                for (final (index, block) in plan.blocks.indexed)
+                  _TimelineRow(
+                    time: block.time,
+                    task: block.task,
+                    first: index == 0,
+                    last: index == plan.blocks.length - 1,
+                    color: palette.timeline,
                   ),
-                  title: Text(block.task),
-                ),
               ],
-            ],
+            ),
           ),
         ),
         if (plan.notes.isNotEmpty) ...[
-          const SizedBox(height: 18),
-          Text(
-            text.notes,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w800,
+          const SizedBox(height: 16),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: theme.colorScheme.tertiaryContainer.withValues(
+                alpha: 0.55,
+              ),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.sticky_note_2_outlined,
+                    color: theme.colorScheme.onTertiaryContainer,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          text.notes,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: theme.colorScheme.onTertiaryContainer,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          plan.notes,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onTertiaryContainer,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-          const SizedBox(height: 5),
-          Text(plan.notes),
         ],
       ],
+    );
+  }
+}
+
+class _TimelineRow extends StatelessWidget {
+  const _TimelineRow({
+    required this.time,
+    required this.task,
+    required this.first,
+    required this.last,
+    required this.color,
+  });
+  final String time;
+  final String task;
+  final bool first;
+  final bool last;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final line = theme.colorScheme.outlineVariant;
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: 72,
+            child: Padding(
+              padding: const EdgeInsets.only(left: 16, top: 12),
+              child: Text(
+                time,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: color,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: 20,
+            child: Column(
+              children: [
+                Container(
+                  width: 2,
+                  height: 14,
+                  color: first ? Colors.transparent : line,
+                ),
+                Container(
+                  width: 12,
+                  height: 12,
+                  decoration: BoxDecoration(
+                    color: first ? color : theme.colorScheme.surface,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: color, width: 2.5),
+                  ),
+                ),
+                Expanded(
+                  child: Container(
+                    width: 2,
+                    color: last ? Colors.transparent : line,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(10, 10, 16, 14),
+              child: Text(task, style: theme.textTheme.bodyLarge),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -329,21 +583,59 @@ class DraftPage extends StatelessWidget {
     final cubit = context.watch<SheetCubit>();
     final state = cubit.state;
     final draft = state.snapshot.draft;
+    final theme = Theme.of(context);
     return ListView(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
       children: [
-        Text(text.draft, style: Theme.of(context).textTheme.headlineMedium),
-        const SizedBox(height: 10),
-        if (draft == null)
-          Text(text.noDraft)
-        else ...[
-          Text(draft.plan.title, style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 4),
-          Text(
-            '${draft.plan.date} · ${draft.plan.callTime}\n${draft.plan.venue} · ${draft.plan.address}',
+        Text(text.draft, style: theme.textTheme.headlineMedium),
+        const SizedBox(height: 4),
+        Text(
+          text.draftHint,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
           ),
-          const SizedBox(height: 12),
-        ],
+        ),
+        const SizedBox(height: 16),
+        if (draft == null)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.note_add_outlined,
+                    color: theme.colorScheme.primary,
+                    size: 28,
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(child: Text(text.noDraft)),
+                ],
+              ),
+            ),
+          )
+        else
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(draft.plan.title, style: theme.textTheme.titleLarge),
+                  const SizedBox(height: 12),
+                  _InfoLine(
+                    icon: Icons.event_outlined,
+                    label: '${draft.plan.date} · ${draft.plan.callTime}',
+                  ),
+                  const SizedBox(height: 6),
+                  _InfoLine(
+                    icon: Icons.place_outlined,
+                    label: '${draft.plan.venue} · ${draft.plan.address}',
+                  ),
+                ],
+              ),
+            ),
+          ),
+        const SizedBox(height: 12),
         if (state.needsReview)
           _Status(
             text.conflict,
@@ -354,23 +646,110 @@ class DraftPage extends StatelessWidget {
           )
         else if (state.issue case final issue?)
           _Status(issueMessage(text, issue)),
-        if (state.snapshot.sheet != null)
-          OutlinedButton.icon(
-            onPressed: state.busy ? null : () => context.push('/edit'),
-            icon: const Icon(Icons.edit_outlined),
-            label: Text(text.edit),
-          ),
-        if (draft != null)
-          FilledButton.icon(
-            onPressed: state.busy || state.needsReview ? null : cubit.publish,
-            icon: const Icon(Icons.publish_outlined),
-            label: Text(text.publish),
-          ),
+        Row(
+          children: [
+            if (state.snapshot.sheet != null)
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: state.busy ? null : () => context.push('/edit'),
+                  icon: const Icon(Icons.edit_outlined),
+                  label: Text(text.edit),
+                ),
+              ),
+            if (state.snapshot.sheet != null && draft != null)
+              const SizedBox(width: 10),
+            if (draft != null)
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: state.busy || state.needsReview
+                      ? null
+                      : cubit.publish,
+                  icon: const Icon(Icons.publish_outlined),
+                  label: Text(text.publish),
+                ),
+              ),
+          ],
+        ),
         if (draft != null) ...[
-          const SizedBox(height: 18),
+          const SizedBox(height: 22),
           _PlanDetails(draft.plan),
         ],
       ],
+    );
+  }
+}
+
+class _InfoLine extends StatelessWidget {
+  const _InfoLine({required this.icon, required this.label});
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 18, color: theme.colorScheme.primary),
+        const SizedBox(width: 8),
+        Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
+      ],
+    );
+  }
+}
+
+class _Badge extends StatelessWidget {
+  const _Badge({required this.icon, required this.label, required this.color});
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(999),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: color),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.labelMedium
+                  ?.copyWith(color: color, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// The app mark: a clapperboard on a midnight slate tile.
+class SlateMark extends StatelessWidget {
+  const SlateMark({this.size = 34, super.key});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.slate;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        gradient: palette.slate,
+        borderRadius: BorderRadius.circular(size * 0.3),
+      ),
+      child: Icon(
+        Icons.movie_creation_outlined,
+        color: palette.tungsten,
+        size: size * 0.58,
+      ),
     );
   }
 }
@@ -381,14 +760,48 @@ class _Status extends StatelessWidget {
   final Widget? action;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    liveRegion: true,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [Text(message), ?action],
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Semantics(
+      liveRegion: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.errorContainer.withValues(alpha: 0.6),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.info_outline_rounded,
+                      size: 20,
+                      color: colors.onErrorContainer,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        message,
+                        style: TextStyle(color: colors.onErrorContainer),
+                      ),
+                    ),
+                  ],
+                ),
+                if (action case final action?)
+                  Align(alignment: Alignment.centerRight, child: action)
+                else
+                  const SizedBox(height: 4),
+              ],
+            ),
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

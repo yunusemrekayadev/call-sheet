@@ -6,9 +6,33 @@ Call Sheet gives film crews one place to check call times, set locations, and th
 
 ## Screenshots
 
-| Published plan | Offline copy |
+### Light theme
+
+| Published plan | Offline copy | Draft |
+| --- | --- | --- |
+| <img src="docs/screenshots/published.png" width="200" alt="Published call sheet with a clapperboard call card and schedule timeline"> | <img src="docs/screenshots/offline.png" width="200" alt="Cached call sheet with the offline copy badge"> | <img src="docs/screenshots/draft.png" width="200" alt="Saved draft with edit and publish actions"> |
+
+| Edit draft | Settings |
 | --- | --- |
-| <img src="docs/screenshots/published.png" width="300" alt="Published crew call, venue, and schedule"> | <img src="docs/screenshots/offline.png" width="300" alt="Cached call sheet with the offline copy indicator"> |
+| <img src="docs/screenshots/editor.png" width="200" alt="Draft editor grouped into details and schedule cards"> | <img src="docs/screenshots/settings.png" width="200" alt="Settings with preferences and demo controls"> |
+
+### Dark theme
+
+| Published plan | Offline copy | Draft |
+| --- | --- | --- |
+| <img src="docs/screenshots/published-dark.png" width="200" alt="Published call sheet with a clapperboard call card and schedule timeline in the dark theme"> | <img src="docs/screenshots/offline-dark.png" width="200" alt="Cached call sheet with the offline copy badge in the dark theme"> | <img src="docs/screenshots/draft-dark.png" width="200" alt="Saved draft with edit and publish actions in the dark theme"> |
+
+| Edit draft | Settings |
+| --- | --- |
+| <img src="docs/screenshots/editor-dark.png" width="200" alt="Draft editor grouped into details and schedule cards in the dark theme"> | <img src="docs/screenshots/settings-dark.png" width="200" alt="Settings with preferences and demo controls in the dark theme"> |
+
+### Turkish
+
+| Yayımlanan plan | Taslak | Yayımlanan plan (koyu) | Ayarlar (koyu) |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/published-tr.png" width="200" alt="Turkish published plan"> | <img src="docs/screenshots/draft-tr.png" width="200" alt="Turkish draft view"> | <img src="docs/screenshots/published-tr-dark.png" width="200" alt="Turkish published plan in the dark theme"> | <img src="docs/screenshots/settings-tr-dark.png" width="200" alt="Turkish settings in the dark theme"> |
+
+Every screen is also captured as `*-tr.png` and `*-tr-dark.png` in [`docs/screenshots`](docs/screenshots).
 
 ## Features
 
@@ -18,6 +42,15 @@ Call Sheet gives film crews one place to check call times, set locations, and th
 - Use a crew key for read-only access and an editor key to publish.
 - Choose English or Turkish and Light, Dark, or System appearance.
 - Simulate a connection loss or a second editor from the built-in demo.
+
+## Design and theming
+
+The interface uses Material 3 with a "studio slate" look: a midnight call card that echoes a clapperboard, tungsten amber for actions and times, and paper-like surfaces that turn into a dim sound stage in dark mode. All tokens live in [`lib/core/theme.dart`](lib/core/theme.dart).
+
+- `buildSheetTheme(Brightness)` derives the color scheme from a tungsten amber seed (`#B26F1C`) with tuned warm surfaces and styles cards, filled inputs, dropdown menus, buttons, switches, dialogs, the navigation bar, and snack bars in one place.
+- The `SlatePalette` theme extension holds the slate gradient, card ink colors, the tungsten accent, live and cached status colors, and the schedule timeline color. Each token has a light and a dark value, and screens read it with `context.slate`.
+- The published plan shows status badges, the call card with a painted clapperboard stripe, a schedule timeline, and a highlighted crew notes card. The draft editor and settings group their fields into titled section cards.
+- Appearance follows the system by default and can be fixed to Light or Dark in **Settings**. English and Turkish strings live in `lib/l10n/app_en.arb` and `lib/l10n/app_tr.arb`. Run `flutter gen-l10n` after editing them.
 
 ## Technology choices
 

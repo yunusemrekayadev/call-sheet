@@ -116,78 +116,139 @@ class _EditorPageState extends State<_EditorPage> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),
             child: ListView(
-              padding: const EdgeInsets.all(18),
+              padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
               children: [
-                input(
-                  _title,
-                  text.titleLabel,
-                  100,
-                  key: const Key('draft-title'),
-                ),
-                input(_date, text.dateLabel, 10),
-                input(_venue, text.venue, 100),
-                input(_address, text.address, 180),
-                input(_call, text.callTime, 5),
-                input(_notes, text.notes, 500),
-                const SizedBox(height: 12),
-                Text(
-                  text.schedule,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 8),
-                for (final (index, activity) in _activities.indexed)
-                  Padding(
-                    key: ObjectKey(activity.time),
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: Row(
+                _EditorSection(
+                  icon: Icons.movie_outlined,
+                  title: text.details,
+                  children: [
+                    input(
+                      _title,
+                      text.titleLabel,
+                      100,
+                      key: const Key('draft-title'),
+                    ),
+                    Row(
                       children: [
+                        Expanded(child: input(_date, text.dateLabel, 10)),
+                        const SizedBox(width: 10),
                         SizedBox(
-                          width: 78,
-                          child: input(activity.time, text.itemTime, 5),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: input(activity.task, text.itemTask, 100),
-                        ),
-                        IconButton(
-                          tooltip: text.remove,
-                          onPressed: busy || _activities.length == 1
-                              ? null
-                              : () => setState(
-                                  () =>
-                                      _removed.add(_activities.removeAt(index)),
-                                ),
-                          icon: const Icon(Icons.remove_circle_outline),
+                          width: 150,
+                          child: input(_call, text.callTime, 5),
                         ),
                       ],
                     ),
-                  ),
-                TextButton.icon(
-                  onPressed: busy || _activities.length >= 12
-                      ? null
-                      : () => setState(
-                          () => _activities.add((
-                            time: TextEditingController(
-                              text: _activities.last.time.text,
-                            ),
-                            task: TextEditingController(),
-                          )),
-                        ),
-                  icon: const Icon(Icons.add),
-                  label: Text(text.add),
+                    input(_venue, text.venue, 100),
+                    input(_address, text.address, 180),
+                    input(_notes, text.notes, 500),
+                  ],
                 ),
+                const SizedBox(height: 14),
+                _EditorSection(
+                  icon: Icons.view_timeline_outlined,
+                  title: text.schedule,
+                  children: [
+                    for (final (index, activity) in _activities.indexed)
+                      Padding(
+                        key: ObjectKey(activity.time),
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Row(
+                          children: [
+                            SizedBox(
+                              width: 84,
+                              child: input(activity.time, text.itemTime, 5),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: input(activity.task, text.itemTask, 100),
+                            ),
+                            IconButton(
+                              tooltip: text.remove,
+                              onPressed: busy || _activities.length == 1
+                                  ? null
+                                  : () => setState(
+                                      () => _removed.add(
+                                        _activities.removeAt(index),
+                                      ),
+                                    ),
+                              icon: const Icon(Icons.remove_circle_outline),
+                            ),
+                          ],
+                        ),
+                      ),
+                    TextButton.icon(
+                      onPressed: busy || _activities.length >= 12
+                          ? null
+                          : () => setState(
+                              () => _activities.add((
+                                time: TextEditingController(
+                                  text: _activities.last.time.text,
+                                ),
+                                task: TextEditingController(),
+                              )),
+                            ),
+                      icon: const Icon(Icons.add),
+                      label: Text(text.add),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
                 if (_issue case final issue?)
                   Semantics(
                     liveRegion: true,
-                    child: Text(issueMessage(text, issue)),
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Text(
+                        issueMessage(text, issue),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    ),
                   ),
-                FilledButton(
+                FilledButton.icon(
                   onPressed: busy ? null : _save,
-                  child: Text(text.save),
+                  icon: const Icon(Icons.save_outlined),
+                  label: Text(text.save),
                 ),
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EditorSection extends StatelessWidget {
+  const _EditorSection({
+    required this.icon,
+    required this.title,
+    required this.children,
+  });
+  final IconData icon;
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 12, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(icon, size: 20, color: theme.colorScheme.primary),
+                const SizedBox(width: 8),
+                Text(title, style: theme.textTheme.titleMedium),
+              ],
+            ),
+            const SizedBox(height: 14),
+            ...children,
+          ],
         ),
       ),
     );

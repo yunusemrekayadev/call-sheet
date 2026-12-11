@@ -55,5 +55,12 @@
   "demoOffline": "Bağlantı kesintisini simüle et",
   "demoEdit": "Başka bir editörün yayımlamasını simüle et",
   "loading": "Çağrı planı yükleniyor",
-  "publishedAt": "Yayımlanma {time} UTC"
+  "publishedAt": "Yayımlanma {time} UTC",
+  "scheduleCount": "{count, plural, =1{1 etkinlik} other{{count} etkinlik}}",
+  "preferences": "Tercihler",
+  "access": "Erişim",
+  "demoTools": "Demo kontrolleri",
+  "draftHint": "Düzenlemeler yayımlayana kadar bu cihazda kalır.",
+  "details": "Ayrıntılar",
+  "editorHint": "Yapım ofisinden aldığın erişim anahtarını yapıştır."
 }
